@@ -1,6 +1,6 @@
 # AccessReplay
 
-[![CI](https://github.com/Harry0052/accessreplay/actions/workflows/ci.yml/badge.svg)](https://github.com/Harry0052/accessreplay/actions/workflows/ci.yml) [MIT license](LICENSE)
+[![CI](https://github.com/Harry0052/accessreplay/actions/workflows/ci.yml/badge.svg)](https://github.com/Harry0052/accessreplay/actions/workflows/ci.yml) [MIT license](LICENSE) · [Live browser demo](https://accessreplay-demo.harrymalhi.chatgpt.site)
 
 **Browser demo build:** `npm run build:demo`, then serve the generated `public-demo/` using `python3 -m http.server 8080 --directory public-demo`. The viewer compares actual recorded browser observations and lets you open isolated fixtures with your keyboard. Build output includes the manual run sheet and raw evidence. [Demo build workflow](.github/workflows/pages.yml) supports GitHub Pages when that repository setting is enabled.
 
