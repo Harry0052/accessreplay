@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AccessReplay | Keyboard journey lab</title>
+<link rel="stylesheet" href="./style.css"><script type="module" src="./replay.mjs"></script>
+</head><body>
+<main>
+  <header><p class="eyebrow">ACCESSREPLAY / BROWSER EVIDENCE</p><h1>Where did the keyboard journey break?</h1>
+  <p>Inspect the actual Chromium focus, accessible name, and status text at each checkpoint. Test the same keyboard flow yourself in an isolated local fixture.</p></header>
+  <section aria-labelledby="select-heading">
+    <h2 id="select-heading">Inspect a recorded run</h2>
+    <p>These observations were captured by the Node replay engine. This page compares the recorded evidence; it does not run browser automation or collect keystrokes.</p>
+    <label for="build">Fixture variant</label>
+    <select id="build" disabled></select>
+    <p id="status" role="status">Loading Chromium observations…</p>
+    <ol id="checkpoints" aria-label="Observed checkpoints"></ol>
+    <div class="links"><a id="manual" hidden target="_blank" rel="noopener">Try the keyboard fixture (opens in a new tab)</a><a href="./reports/summary.html">Full run report and manual run sheet</a><a href="./evidence.json">Raw evidence (JSON)</a></div>
+  </section>
+  <aside><strong>Scope:</strong> The shop and regressions are deliberately authored test fixtures, not real purchases or real users. Compare the focus-return behavior with the <a href="https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/">W3C modal dialog pattern</a>. Screen-reader speech and conformance have not been verified.</aside>
+</main></body></html>

@@ -1,5 +1,9 @@
 # AccessReplay
 
+[![CI](https://github.com/Harry0052/accessreplay/actions/workflows/ci.yml/badge.svg)](https://github.com/Harry0052/accessreplay/actions/workflows/ci.yml) [MIT license](LICENSE)
+
+**Browser demo build:** `npm run build:demo`, then serve the generated `public-demo/` using `python3 -m http.server 8080 --directory public-demo`. The viewer compares actual recorded browser observations and lets you open isolated fixtures with your keyboard. Build output includes the manual run sheet and raw evidence. [Demo build workflow](.github/workflows/pages.yml) supports GitHub Pages when that repository setting is enabled.
+
 Replay one keyboard journey against a local fixture shop and name the first step where focus, role, accessible name, or status text changed.
 
 Version 0.1.0 is a local tool for accessibility and QA engineers. It does not certify conformance, log into a site, or record a screen reader. Browser evidence and manual speech observations stay separate.
