@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- Measure 16 public pages in Chromium: eight W3C APG examples and eight GOV.UK Design System component pages. The committed survey has 719 tab stops and 8 pattern probes (727 rows).
+- Replace the published demo. It now shows those measurements, including the first-visit result that “Skip to main content” is Tab stop 4 on every measured GOV.UK page.
+- Keep the local fixture shop as a labelled regression lab for the journey runner.
+- Add a GitHub Pages workflow, issue and pull request templates, Dependabot, and a pre-commit config.
+
 ## 0.1.0
 
 First release of the fixture journey runner.

@@ -1,34 +1,28 @@
-import { mkdir, readFile, writeFile, copyFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { runDemo, DEMO_CASES } from '../src/demo.mjs';
+import { ALLOWED_HOSTS } from '../src/public-catalog.mjs';
+import { summarize } from '../web/summary.mjs';
 
 const out = resolve(process.argv[2] ?? 'public-demo');
-const reports = resolve(out, 'reports');
-await mkdir(reports, { recursive: true });
-const summary = process.env.ACCESSREPLAY_REUSE_CI_REPORTS === '1'
-  ? JSON.parse(await readFile(resolve(reports, 'summary.json'), 'utf8'))
-  : (await runDemo({ outDir: reports })).summary;
-if (!summary.ok) throw new Error('Chromium observations disagree with the hand oracle. Refusing to publish.');
-
-const builds = await Promise.all(DEMO_CASES.map(async ({ buildId }) => {
-  const source = JSON.parse(await readFile(resolve(reports, buildId + '.json'), 'utf8'));
-  return {
-    buildId, status: source.status, category: source.category, firstFailingStep: source.firstFailingStep,
-    checkpoints: source.checkpoints.map(({ stepId, expected, observed, result, category }) =>
-      ({ stepId, expected, observed, result, category })),
-  };
-}));
-await writeFile(resolve(out, 'evidence.json'), JSON.stringify({ builds, keyboard: summary.keyboard }, null, 2) + '\n');
-
-for (const name of ['index.html', 'replay.mjs', 'style.css']) await copyFile(resolve('web', name), resolve(out, name));
-const fixtureRoot = resolve(out, 'fixture');
-await mkdir(fixtureRoot, { recursive: true });
-for (const name of ['shop.css', 'shop.js']) await copyFile(resolve('fixtures/shop', name), resolve(fixtureRoot, name));
-for (const { buildId } of builds.filter(({ status }) => status === 'pass' || status === 'fail')) {
-  const html = await readFile(resolve('fixtures/shop', buildId, 'index.html'), 'utf8');
-  await mkdir(resolve(fixtureRoot, buildId), { recursive: true });
-  await writeFile(resolve(fixtureRoot, buildId, 'index.html'), html
-    .replace('href="/shop.css"', 'href="../shop.css"').replace('src="/shop.js"', 'src="../shop.js"'));
+const raw = await readFile(resolve('data/public-findings.json'), 'utf8');
+const findings = JSON.parse(raw);
+if (findings.schemaVersion !== '1.0.0') throw new Error('public findings schema is not 1.0.0');
+if (!Array.isArray(findings.pages) || findings.pages.length === 0) {
+  throw new Error('public findings have no pages');
 }
+for (const page of findings.pages) {
+  const host = new URL(page.url).hostname;
+  if (!ALLOWED_HOSTS.has(host)) throw new Error(`Findings include a host outside the allowlist: ${host}`);
+  if (page.httpStatus !== 200) throw new Error(`${page.id} was not HTTP 200`);
+  if (!Array.isArray(page.stops) || page.stops.length === 0) throw new Error(`${page.id} has no tab stops`);
+}
+const summary = summarize(findings);
+if (!summary.sentence || !summary.rowCount) throw new Error('Could not summarise the public findings');
+
+await mkdir(out, { recursive: true });
+for (const name of ['index.html', 'replay.mjs', 'summary.mjs', 'style.css']) {
+  await copyFile(resolve('web', name), resolve(out, name));
+}
+await writeFile(resolve(out, 'findings.json'), raw.endsWith('\n') ? raw : `${raw}\n`);
 await writeFile(resolve(out, '.nojekyll'), '');
-console.log('Published evidence for ' + builds.length + ' Chromium fixture runs.');
+console.log(`Published ${summary.pageCount} pages and ${summary.rowCount} rows to ${out}`);

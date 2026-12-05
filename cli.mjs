@@ -1,18 +1,22 @@
 #!/usr/bin/env node
+import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { FixtureError } from './src/errors.mjs';
 import { loadJourney } from './src/parse.mjs';
 import { verifyManifest } from './src/manifest.mjs';
 import { exitCode, writeReport } from './src/report.mjs';
 import { runDemo } from './src/demo.mjs';
+import { runPublicProbe } from './src/public-probe.mjs';
 import { runJourney } from './src/run.mjs';
 
-const HELP = `AccessReplay 0.1.0
+const HELP = `AccessReplay 0.2.0
 
-Replay a declared keyboard journey against one local fixture build.
+Replay a declared keyboard journey against one local fixture build, or measure an allowlisted set of public pages.
 
 Commands
   node cli.mjs demo [--out <dir>]
+  node cli.mjs probe-public [--out <file>]
   node cli.mjs validate <journey.json>
   node cli.mjs run --journey <journey.json> --build <id> --out <dir>
   node cli.mjs verify-manifest
@@ -65,6 +69,25 @@ async function main(argv) {
   if (command === 'verify-manifest') {
     const result = await verifyManifest();
     send({ ok: true, ...result });
+    return 0;
+  }
+  if (command === 'probe-public') {
+    const out = option(argv.slice(1), '--out') || 'data/public-findings.json';
+    const findings = await runPublicProbe({ log: (line) => process.stderr.write(`${line}\n`) });
+    await mkdir(path.dirname(path.resolve(out)), { recursive: true });
+    await writeFile(out, `${JSON.stringify(findings, null, 2)}\n`);
+    const stops = findings.pages.reduce((total, page) => total + page.stops.length, 0);
+    send(
+      {
+        ok: true,
+        pages: findings.pages.length,
+        stopRows: stops,
+        probeRows: findings.probes.length,
+        rowCount: stops + findings.probes.length,
+        out,
+      },
+      `Wrote ${findings.pages.length} pages, ${stops} tab stops, and ${findings.probes.length} pattern rows to ${out}`,
+    );
     return 0;
   }
   if (command === 'demo') {

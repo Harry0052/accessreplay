@@ -1,0 +1,17 @@
+name: Measurement refresh
+description: A public page changed and the committed survey should be measured again.
+title: "measure: "
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page URL
+      description: Must stay on www.w3.org or design-system.service.gov.uk.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What changed
+    validations:
+      required: true
