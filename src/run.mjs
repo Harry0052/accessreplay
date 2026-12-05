@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto';
 import { access } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import AxeBuilder from '@axe-core/playwright';
 import { chromium } from 'playwright';
 import { CATEGORIES } from './errors.mjs';
 import { readSemantics } from './observe.mjs';
@@ -21,6 +20,7 @@ function sameOrigin(target, origin) {
 
 async function scanAxe(page) {
   try {
+    const { default: AxeBuilder } = await import('@axe-core/playwright');
     const result = await new AxeBuilder({ page }).analyze();
     return {
       ruleIds: [...new Set(result.violations.map((item) => item.id))].sort(),
@@ -96,6 +96,7 @@ export async function runJourney({ journey, buildId, root = shopRoot, withAxe = 
   const server = await startShopServer(root);
   const browser = await chromium.launch({
     headless: true,
+    ...(process.env.ACCESSREPLAY_CHROMIUM ? { executablePath: process.env.ACCESSREPLAY_CHROMIUM } : {}),
     args: ['--no-sandbox', '--disable-dev-shm-usage'],
   });
   let blockedOrigin = null;

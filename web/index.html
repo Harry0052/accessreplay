@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AccessReplay — measured keyboard findings</title>
+  <meta name="description" content="Keyboard measurements from W3C APG examples and GOV.UK Design System component pages, captured in Chromium.">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./replay.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#findings">Skip to findings</a>
+  <header class="mast">
+    <p class="eyebrow">AccessReplay · JavaScript · Chromium keyboard survey</p>
+    <h1 id="title">Loading measured findings…</h1>
+    <div id="figures" class="figures"></div>
+    <p id="lead" class="lead"></p>
+    <p id="nuance" class="nuance" hidden></p>
+    <p id="source" class="source"></p>
+  </header>
+  <main id="findings">
+    <section aria-labelledby="pages-heading">
+      <h2 id="pages-heading">Pages measured</h2>
+      <p class="section-note">Each row is one public page. Tab counts start at the top of that page in a fresh browser profile. “Tabs to example” is the stop where focus first enters the pattern example.</p>
+      <div id="pages" class="pages"></div>
+    </section>
+    <section aria-labelledby="sequence-heading">
+      <h2 id="sequence-heading">Tab sequence</h2>
+      <div class="controls">
+        <label for="page">Page</label>
+        <select id="page"></select>
+        <a id="source-link" href="https://www.w3.org/WAI/ARIA/apg/">Open the source page</a>
+      </div>
+      <p id="page-status" role="status">Choose a measured page.</p>
+      <ol id="stops"></ol>
+    </section>
+    <section aria-labelledby="probes-heading">
+      <h2 id="probes-heading">Pattern checks</h2>
+      <p class="section-note">These are extra keystrokes on the same public pages, recorded separately from the top-of-page tab count.</p>
+      <div id="probes" class="probes"></div>
+    </section>
+    <section aria-labelledby="limits-heading">
+      <h2 id="limits-heading">What this page does not claim</h2>
+      <p id="method"></p>
+      <p>The local fixture shop in this repository is a regression test for the journey runner. It is not the source of the numbers on this page. No screen reader was driven. An outline or box-shadow flag is a computed style, not a WCAG judgement.</p>
+    </section>
+  </main>
+  <footer>
+    <p>Accessible names are short labels read from the browser accessibility tree. The page HTML is not redistributed.</p>
+    <p>
+      <a href="https://www.w3.org/WAI/ARIA/apg/">W3C ARIA Authoring Practices Guide</a>
+      · <a href="https://www.w3.org/copyright/software-license-2023/">W3C Software License</a>
+      · <a href="https://design-system.service.gov.uk/">GOV.UK Design System</a>
+      · <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>
+    </p>
+    <p><a href="./findings.json">Raw measurements (JSON)</a> · <a href="https://github.com/Harry0052/accessreplay">Source repository</a></p>
+  </footer>
+  <noscript>
+    <p>JavaScript draws the numbers from <a href="./findings.json">findings.json</a>. That file is the measurement.</p>
+  </noscript>
+</body>
+</html>

@@ -1,76 +1,77 @@
 # AccessReplay
 
-Replay one keyboard journey against a local fixture shop and name the first step where focus, role, accessible name, or status text changed.
+[![CI](https://github.com/Harry0052/accessreplay/actions/workflows/ci.yml/badge.svg)](https://github.com/Harry0052/accessreplay/actions/workflows/ci.yml)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-14352b)](LICENSE)
 
-Version 0.1.0 is a local tool for accessibility and QA engineers. It does not certify conformance, log into a site, or record a screen reader. Browser evidence and manual speech observations stay separate.
+**Live demo:** [https://harry0052.github.io/accessreplay/](https://harry0052.github.io/accessreplay/)
 
-## Supported toolchain
+The Pages site is built by [`.github/workflows/pages.yml`](.github/workflows/pages.yml) and served from `/accessreplay/`. Until that workflow has run on `main`, use `npm run build:demo` and open the generated `public-demo/` directory. An earlier copy of the fixture viewer remains at [https://accessreplay-demo.harrymalhi.chatgpt.site](https://accessreplay-demo.harrymalhi.chatgpt.site).
 
-Tested platform: Node.js 22 on Linux x86_64 with Playwright's Chromium. The commands below are the supported setup. macOS and Windows were not measured for this release.
+Language: JavaScript (Node.js 22).
 
-- Node.js 22 and npm 10
-- Playwright 1.65.1 and its Chromium build
-- No paid service, account, or network access while the demo runs
+![The AccessReplay demo on a desktop width, showing the measured skip-link stops](docs/screenshot-desktop.png)
+
+![The same demo at a 390 pixel width](docs/screenshot-mobile.png)
+
+On all 8 GOV.UK Design System component pages measured here, a fresh Chromium profile reaches “Accept analytics cookies” on Tab stop 1. “Skip to main content” is stop 4. On all 8 W3C APG example pages, Tab stop 1 is “Skip To Content, shortcut Alt + 0”. The same first stop and the same skip-link stop were measured again at a 390 pixel width on the accordion page. From the top of the page, without using that skip link, the example's first control is Tab stop 55 on 7 of the GOV.UK pages and stop 56 on Error summary.
+
+On the accordion page only, activating “Reject analytics cookies” and tabbing from the top again put the skip link at stop 3, with “change your cookie settings” first. The count above is the first visit, before that choice.
+
+That is 727 rows: 719 tab stops and 8 pattern probes, from 16 public pages on 4 December 2026. Sources, licences, and the file hash are in [docs/data-sources.md](docs/data-sources.md). The two-run comparison is in [docs/validation.md](docs/validation.md).
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph survey [Public survey]
+    catalog[Allowlisted W3C and GOV.UK URLs]
+    probe[Chromium keyboard probe]
+    json[data/public-findings.json]
+    site[Static Pages site]
+  end
+  subgraph lab [Local regression lab]
+    shop[Original fixture shop]
+    runner[Journey runner]
+  end
+  catalog --> probe --> json --> site
+  shop --> runner
+```
+
+The probe only opens `https://www.w3.org` and `https://design-system.service.gov.uk`. The journey runner still serves the fixture shop on `127.0.0.1` and rejects every other origin. The shop is not the source of the numbers above.
 
 ## Install
-
-From a clean checkout:
 
 ```sh
 npm ci
 npx playwright install chromium
 ```
 
-`npm ci` installs the locked Node packages. `npx playwright install chromium` downloads Playwright's Chromium into the local Playwright cache. After that, the demo serves only `fixtures/shop` on `127.0.0.1`.
+Tested on Linux x86_64 with Node.js 22 and Playwright 1.65.1. macOS and Windows were not measured.
 
-## Demo
+## Survey and demo
 
 ```sh
-node cli.mjs demo
+node cli.mjs probe-public --out data/public-findings.json
+npm run build:demo
+python3 -m http.server 8080 --directory public-demo
 ```
 
-Expected result: exit 0. Stderr names the keyboard sequence and these outcomes:
+`probe-public` rewrites the measurement file. `build:demo` copies the committed file into `public-demo/` with the static viewer. Asset URLs are relative, so the same build works at the site root and at `/accessreplay/`.
 
-- `control: pass`
-- `focus-mutant` fails at `escape-cart`. Expected focus is `#add-pen` ("Add pen"). Observed focus is `#body`.
-- `name-mutant` fails at `reach-checkout`. Expected name is `Place demo order.`. Observed name is empty. The selector stays `#place`.
-- `tab-loop` fails at `reach-checkout` because checkout is not reached in 8 tabs.
-- `timeout` is an application timeout, not a semantic regression.
-- `unsupported` records the search box and does not score speech as a regression.
-- `redirect` is rejected because the page requests `https://example.com`.
+## Local regression lab
 
-The manual sheet state is `unreviewed`.
+`node cli.mjs demo` replays one keyboard journey against `fixtures/shop` and checks a hand oracle. The shop, the journeys, and the manual sheet are original files in this repository. They are not a real shop and they are not included in the 727 rows.
 
-Reports:
-
-- Human summary: `reports/demo/summary.html`
-- Machine summary: `reports/demo/summary.json`
-- One trace per build: `reports/demo/<build>.json`
-
-Stdout is the JSON summary. Stderr is the explanation. The normalized trace omits run ids. A run on this release host finished in about 11 seconds. The checked budget is 90 seconds.
-
-The screen-reader sheet is a separate gate. It lists announcements to verify and stays unreviewed until someone records the reader, operating system, and version in `fixtures/observations/manual.json`. The demo does not drive NVDA, VoiceOver, or Orca.
-
-## Other commands
+On 4 December 2026 that command exited 0 in 9.672 seconds: the control passed, and the seeded focus, name, tab-loop, timeout, unsupported-speech, and wrong-origin cases were named at the expected step. The screen-reader sheet stayed `unreviewed`. Details are in [docs/validation.md](docs/validation.md).
 
 ```sh
-npm run check
 npm test
 node cli.mjs validate fixtures/journeys/checkout.journey.json
-node cli.mjs run --journey fixtures/journeys/invalid-action.journey.json --build control --out reports/run
 ```
 
-`npm test` includes the demo. Validation of the checkout journey exits 0. The invalid journey uses `click` and exits 2 before Chromium starts. The message lists the approved actions: tab, shiftTab, enter, escape, and type.
+## Licence
 
-Input and output shapes are in `docs/schema.md`. The hand-traced control oracle is `fixtures/oracle/checkout-control.md`. Measurements are in `docs/validation.md`.
-
-## Fixture terms
-
-The shop, journeys, and observations are original files in this repository under the MIT license. There is no third-party dataset. Checksums and the no-network rule are in `fixtures/manifest.json`. Do not add personal data, credentials, or captures from real sites.
-
-## License and notices
-
-MIT. See [LICENSE](LICENSE). Dependency licenses and attribution are in [NOTICE.md](NOTICE.md). Changes are in [CHANGELOG.md](CHANGELOG.md).
+MIT. See [LICENSE](LICENSE). Dependency licences and the licences of the measured pages are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Changes are in [CHANGELOG.md](CHANGELOG.md).
 
 ## Contributing and security
 
